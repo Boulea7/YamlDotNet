@@ -31,8 +31,20 @@ namespace YamlDotNet.Serialization.TypeInspectors
 {
     public abstract class ReflectionTypeInspector : TypeInspectorSkeleton
     {
+#if NETFRAMEWORK
+        internal const bool DefaultUseEnumMemberAttribute = false;
+#else
+        internal const bool DefaultUseEnumMemberAttribute = true;
+#endif
+        internal bool UseEnumMemberAttribute { get; set; } = DefaultUseEnumMemberAttribute;
+
         public override string GetEnumName(Type enumType, string name)
         {
+            if (!UseEnumMemberAttribute)
+            {
+                return name;
+            }
+
             foreach (var enumMember in enumType.GetMembers())
             {
                 var attribute = enumMember.GetCustomAttribute<EnumMemberAttribute>();
@@ -51,10 +63,9 @@ namespace YamlDotNet.Serialization.TypeInspectors
             }
 
             var result = enumValue.ToString();
-            var type = enumValue.GetType();
-            if (!string.IsNullOrEmpty(result))
+            if (UseEnumMemberAttribute && !string.IsNullOrEmpty(result))
             {
-                var enumMembers = type.GetMember(result);
+                var enumMembers = enumValue.GetType().GetMember(result);
                 if (enumMembers.Length > 0)
                 {
                     var attribute = enumMembers[0].GetCustomAttribute<EnumMemberAttribute>();

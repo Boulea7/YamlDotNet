@@ -1617,12 +1617,24 @@ y:
             Assert.Equal(expected, result);
         }
 
+        [Fact]
+        public void EnumSerializationPreservesTargetDefault()
+        {
+            var serializer = new SerializerBuilder().Build();
+            var actual = serializer.Serialize(EnumMemberedEnum.Hello);
+#if NETFRAMEWORK
+            Assert.Equal("Hello", actual.TrimNewLines());
+#else
+            Assert.Equal("goodbye", actual.TrimNewLines());
+#endif
+        }
+
         [Theory]
         [InlineData(EnumMemberedEnum.Hello, "goodbye")]
         [InlineData(EnumMemberedEnum.No, "No")]
         public void EnumSerializationUsesEnumMemberAttribute(EnumMemberedEnum value, string expected)
         {
-            var serializer = new SerializerBuilder().Build();
+            var serializer = new SerializerBuilder().WithEnumMemberAttribute().Build();
             var actual = serializer.Serialize(value);
             Assert.Equal(expected, actual.TrimNewLines());
         }
@@ -1630,7 +1642,7 @@ y:
         [Fact]
         public void EnumSerializationUsesEnumMemberAttributeWithEmptyValue()
         {
-            var serializer = new SerializerBuilder().Build();
+            var serializer = new SerializerBuilder().WithEnumMemberAttribute().Build();
             var actual = serializer.Serialize(new { Test = EnumMemberedEnum.EmptyValue });
             Assert.Equal("Test: ''", actual.TrimNewLines());
         }
@@ -1638,7 +1650,7 @@ y:
         [Fact]
         public void EnumSerializationUsesEnumMemberAttributeWithNullValue()
         {
-            var serializer = new SerializerBuilder().Build();
+            var serializer = new SerializerBuilder().WithEnumMemberAttribute().Build();
             var actual = serializer.Serialize(EnumMemberedEnum.NullValue);
             Assert.Equal("NullValue", actual.TrimNewLines());
         }
